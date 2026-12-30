@@ -56,7 +56,7 @@
   function fail(message) {
     console.error(message);
     byId("loading").hidden = false;
-    status.textContent = words[lang].fail;
+    status.textContent = words[lang].fail + " (" + String(message && message.message || message).slice(0, 200) + ")";
   }
   byId("play").addEventListener("click", function () {
     if (!matchMedia("(any-pointer: fine)").matches) { byId("note").textContent = words[lang].touch; return; }
@@ -65,15 +65,17 @@
     stage.hidden = false;
     document.body.style.overflow = "hidden";
     status.textContent = words[lang].load;
-    var canvas = byId("unity-canvas"), base = "Build/ScalebounderWeb";
+    var canvas = byId("unity-canvas"), base = "Build/ScalebounderWeb", files = base;
+    // Opened through githack: the large files come straight from GitHub.
+    if (/githack\.com$/.test(location.hostname)) files = "https://raw.githubusercontent.com/MuratJhan/MuratJhan.github.io/play/" + base;
     var loader = document.createElement("script");
     loader.src = base + ".loader.js";
     loader.onerror = function () { fail("loader missing"); };
     loader.onload = function () {
       createUnityInstance(canvas, {
-        dataUrl: base + ".data.unityweb",
-        frameworkUrl: base + ".framework.js.unityweb",
-        codeUrl: base + ".wasm.unityweb",
+        dataUrl: files + ".data.unityweb",
+        frameworkUrl: files + ".framework.js.unityweb",
+        codeUrl: files + ".wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Scalebounder",
         productName: "Scalebounder Demo",
